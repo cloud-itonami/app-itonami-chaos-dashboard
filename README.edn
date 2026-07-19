@@ -1,0 +1,6 @@
+{:schema "etzhayyim.app/readme-v1"
+ :name "chaos-dashboard"
+ :repository "etzhayyim/com-etzhayyim-app-chaos-dashboard"
+ :kind :static-app
+ :entrypoint "index.html"
+ :description "Static chaos dashboard extracted from etzhayyim/root for independent west management."}
