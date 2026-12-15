@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-chaos-dashboard
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.chaosdashboardobservability.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-chaos-dashboard")
+  (:iri-base "https://itonami.cloud/ns/chaos-dashboard-observability#")
+
+  (class :chaos-dashboard-observability/ChaosExperiment
+    (:extends [:kotoba/Resource])
+    (:implements [:chaos-dashboard-observability/DomainGovernedArtifact])
+    (:primary-key :chaos-dashboard-observability/entityId)
+    (:required [:chaos-dashboard-observability/entityId :chaos-dashboard-observability/experimentName :chaos-dashboard-observability/targetService :chaos-dashboard-observability/blastRadius :chaos-dashboard-observability/status :chaos-dashboard-observability/startedAt :chaos-dashboard-observability/endedAt])
+    (:invariant "An experiment must have a non-null startedAt before endedAt can be set, and durationSeconds must equal the difference between endedAt and st")
+    (:meaning "governs the state transitions of a chaos experiment from planning through execution to completion"))
+
+  (class :chaos-dashboard-observability/FailureInjectionEvent
+    (:extends [:kotoba/Resource])
+    (:implements [:chaos-dashboard-observability/DomainGovernedArtifact])
+    (:primary-key :chaos-dashboard-observability/entityId)
+    (:required [:chaos-dashboard-observability/entityId :chaos-dashboard-observability/faultType :chaos-dashboard-observability/injectionTarget :chaos-dashboard-observability/severityLevel :chaos-dashboard-observability/injectedAt :chaos-dashboard-observability/recoveredAt :chaos-dashboard-observability/isRecovered])
+    (:invariant "If isRecovered is true then recoveredAt must be a non-null timestamp; if isRecovered is false then recoveredAt must be null.")
+    (:meaning "ensures consistency between fault injection and recovery tracking"))
+
+  (class :chaos-dashboard-observability/ResilienceMetric
+    (:extends [:kotoba/Resource])
+    (:implements [:chaos-dashboard-observability/DomainGovernedArtifact])
+    (:primary-key :chaos-dashboard-observability/entityId)
+    (:required [:chaos-dashboard-observability/entityId :chaos-dashboard-observability/metricName :chaos-dashboard-observability/metricValue :chaos-dashboard-observability/baselineValue :chaos-dashboard-observability/deviationPercent :chaos-dashboard-observability/measuredAt :chaos-dashboard-observability/isWithinThreshold])
+    (:invariant "deviationPercent must equal the absolute percentage difference between metricValue and baselineValue, and isWithinThreshold must be true onl")
+    (:meaning "enforces that deviation calculations remain consistent with baseline and measured values"))
+
+  (class :chaos-dashboard-observability/ServiceTopologyNode
+    (:extends [:kotoba/Resource])
+    (:implements [:chaos-dashboard-observability/DomainGovernedArtifact])
+    (:primary-key :chaos-dashboard-observability/entityId)
+    (:required [:chaos-dashboard-observability/entityId :chaos-dashboard-observability/nodeName :chaos-dashboard-observability/nodeType :chaos-dashboard-observability/criticalityTier :chaos-dashboard-observability/registeredAt :chaos-dashboard-observability/isActive])
+    (:invariant "A ServiceTopologyNode with criticalityTier equal to 4 must not be deactivated without an associated IncidentRecord documenting the reason.")
+    (:meaning "protects mission-critical nodes from unreviewed deactivation"))
+
+  (class :chaos-dashboard-observability/IncidentRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:chaos-dashboard-observability/DomainGovernedArtifact])
+    (:primary-key :chaos-dashboard-observability/entityId)
+    (:required [:chaos-dashboard-observability/entityId :chaos-dashboard-observability/incidentTitle :chaos-dashboard-observability/impactDescription :chaos-dashboard-observability/detectedAt :chaos-dashboard-observability/resolvedAt :chaos-dashboard-observability/isResolved :chaos-dashboard-observability/severityScore])
+    (:invariant "An IncidentRecord can only have isResolved set to true if resolvedAt is non-null and resolvedAt is strictly after detectedAt.")
+    (:meaning "ensures incidents are not prematurely marked as resolved"))
+
+  (class :chaos-dashboard-observability/ExperimentRunLog
+    (:extends [:kotoba/Resource])
+    (:implements [:chaos-dashboard-observability/DomainGovernedArtifact])
+    (:primary-key :chaos-dashboard-observability/entityId)
+    (:required [:chaos-dashboard-observability/entityId :chaos-dashboard-observability/logLevel :chaos-dashboard-observability/message :chaos-dashboard-observability/emittedAt :chaos-dashboard-observability/isAnomaly])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An individual execution log entry within a chaos experiment run."))
+
+  (relation :chaos-dashboard-observability/experimentContainsInjection
+    (:from :chaos-dashboard-observability/ChaosExperiment)
+    (:to :chaos-dashboard-observability/FailureInjectionEvent)
+    (:foreign-key :chaos-dashboard-observability/entityId))
+
+  (relation :chaos-dashboard-observability/injectionTriggeredMetric
+    (:from :chaos-dashboard-observability/FailureInjectionEvent)
+    (:to :chaos-dashboard-observability/ResilienceMetric)
+    (:foreign-key :chaos-dashboard-observability/entityId))
+
+  (relation :chaos-dashboard-observability/topologyNodeAffectedByInjection
+    (:from :chaos-dashboard-observability/ServiceTopologyNode)
+    (:to :chaos-dashboard-observability/FailureInjectionEvent)
+    (:foreign-key :chaos-dashboard-observability/entityId))
+
+  (relation :chaos-dashboard-observability/experimentProducedIncident
+    (:from :chaos-dashboard-observability/ChaosExperiment)
+    (:to :chaos-dashboard-observability/IncidentRecord)
+    (:foreign-key :chaos-dashboard-observability/entityId))
+
+  (relation :chaos-dashboard-observability/experimentEmittedLog
+    (:from :chaos-dashboard-observability/ChaosExperiment)
+    (:to :chaos-dashboard-observability/ExperimentRunLog)
+    (:foreign-key :chaos-dashboard-observability/entityId))
+
+  (action :chaos-dashboard-observability/start-chaos-experiment
+    (:target :chaos-dashboard-observability/ChaosExperiment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a chaos experiment by setting status to 'running' and recording the startedAt timestamp."))
+
+  (action :chaos-dashboard-observability/inject-failure-event
+    (:target :chaos-dashboard-observability/FailureInjectionEvent)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new failure injection event with the specified fault type and target, setting isRecovered to false."))
+
+  (action :chaos-dashboard-observability/mark-metric-within-threshold
+    (:target :chaos-dashboard-observability/ResilienceMetric)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Updates a resilience metric to confirm it is within acceptable thresholds after fault recovery."))
+
+  (action :chaos-dashboard-observability/resolve-incident-record
+    (:target :chaos-dashboard-observability/IncidentRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an incident as resolved, sets the resolvedAt timestamp, and updates isResolved to true."))
+
+  (action :chaos-dashboard-observability/deactivate-topology-node
+    (:target :chaos-dashboard-observability/ServiceTopologyNode)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets isActive to false on a service topology node, removing it from the active dependency graph."))
+
+  (action :chaos-dashboard-observability/flag-anomaly-in-log
+    (:target :chaos-dashboard-observability/ExperimentRunLog)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an experiment run log entry as anomalous for further investigation."))
+
+)
