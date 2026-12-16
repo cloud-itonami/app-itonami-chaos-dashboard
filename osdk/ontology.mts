@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-chaos-dashboard under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,121 +128,25 @@ export const objChaosExperiment = defineObject({
   apiName: "ChaosExperiment",
   displayName: "Chaos Experiment",
   pluralDisplayName: "Chaos Experiments",
-  description: "A planned chaos engineering experiment targeting a specific service or infrastructure component.",
+  description: "A planned chaos engineering experiment that defines the scope, targets, and success criteria for a resilience test.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     experimentName: str(),
-    targetService: str(),
-    blastRadius: str(),
+    targetServiceName: str(),
+    blastRadiusPercent: dbl(),
     status: str(),
     startedAt: ts(),
-    endedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objFailureInjectionEvent = defineObject({
-  apiName: "FailureInjectionEvent",
-  displayName: "Failure Injection Event",
-  pluralDisplayName: "Failure Injection Events",
-  description: "A discrete fault injection event triggered during or outside of a chaos experiment.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    faultType: str(),
-    injectionTarget: str(),
-    severityLevel: int(),
-    injectedAt: ts(),
-    recoveredAt: ts(),
-    isRecovered: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objResilienceMetric = defineObject({
-  apiName: "ResilienceMetric",
-  displayName: "Resilience Metric",
-  pluralDisplayName: "Resilience Metrics",
-  description: "A measured metric capturing system behavior during fault conditions.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    metricName: str(),
-    metricValue: dbl(),
-    baselineValue: dbl(),
-    deviationPercent: dbl(),
-    measuredAt: ts(),
-    isWithinThreshold: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objServiceTopologyNode = defineObject({
-  apiName: "ServiceTopologyNode",
-  displayName: "Service Topology Node",
-  pluralDisplayName: "Service Topology Nodes",
-  description: "A node in the service dependency graph used to model chaos blast radius.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    nodeName: str(),
-    nodeType: str(),
-    criticalityTier: int(),
-    registeredAt: ts(),
-    isActive: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objIncidentRecord = defineObject({
-  apiName: "IncidentRecord",
-  displayName: "Incident Record",
-  pluralDisplayName: "Incident Records",
-  description: "An incident or degradation event detected during chaos operations.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    incidentTitle: str(),
-    impactDescription: str(),
-    detectedAt: ts(),
-    resolvedAt: ts(),
-    isResolved: bool(),
-    severityScore: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -208,27 +156,162 @@ export const objExperimentRunLog = defineObject({
   apiName: "ExperimentRunLog",
   displayName: "Experiment Run Log",
   pluralDisplayName: "Experiment Run Logs",
-  description: "An individual execution log entry within a chaos experiment run.",
+  description: "An individual log entry captured during a chaos experiment run, recording events, anomalies, and state transitions.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    logTimestamp: ts(),
     logLevel: str(),
     message: str(),
-    emittedAt: ts(),
-    isAnomaly: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    anomalyFlagged: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkExperimentContainsInjection = defineLink({
-  apiName: "experimentContainsInjection",
+export const objFailureInjectionEvent = defineObject({
+  apiName: "FailureInjectionEvent",
+  displayName: "Failure Injection Event",
+  pluralDisplayName: "Failure Injection Events",
+  description: "A record of a specific fault or failure injected into the system under test during a chaos experiment.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    faultType: str(),
+    targetNodeId: str(),
+    injectedAt: ts(),
+    recoveredAt: ts(),
+    durationSeconds: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objIncidentRecord = defineObject({
+  apiName: "IncidentRecord",
+  displayName: "Incident Record",
+  pluralDisplayName: "Incident Records",
+  description: "An incident detected or triggered during chaos operations, tracked from detection through resolution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    incidentTitle: str(),
+    severity: str(),
+    detectedAt: ts(),
+    resolvedAt: ts(),
+    isResolved: bool(),
+    rootCauseSummary: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objResilienceMetric = defineObject({
+  apiName: "ResilienceMetric",
+  displayName: "Resilience Metric",
+  pluralDisplayName: "Resilience Metrics",
+  description: "A measured metric capturing system resilience characteristics such as error rate, latency, or recovery time.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    metricName: str(),
+    metricValue: dbl(),
+    thresholdValue: dbl(),
+    isWithinThreshold: bool(),
+    measuredAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objServiceTopologyNode = defineObject({
+  apiName: "ServiceTopologyNode",
+  displayName: "Service Topology Node",
+  pluralDisplayName: "Service Topology Nodes",
+  description: "A node in the service dependency graph representing a deployable service, pod, or infrastructure component.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    nodeName: str(),
+    nodeType: str(),
+    isActive: bool(),
+    registeredAt: ts(),
+    deactivatedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkExperimentRunLogs = defineLink({
+  apiName: "experimentRunLogs",
+  one: {
+    object: objChaosExperiment,
+    metadata: {
+      apiName: "runLogs",
+      displayName: "runLogs",
+      pluralDisplayName: "runLogs",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objExperimentRunLog,
+    metadata: {
+      apiName: "parentExperiment",
+      displayName: "parentExperiment",
+      pluralDisplayName: "parentExperiment",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkFailureInjectionEvents = defineLink({
+  apiName: "failureInjectionEvents",
   one: {
     object: objChaosExperiment,
     metadata: {
@@ -250,54 +333,8 @@ export const linkExperimentContainsInjection = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkInjectionTriggeredMetric = defineLink({
-  apiName: "injectionTriggeredMetric",
-  one: {
-    object: objFailureInjectionEvent,
-    metadata: {
-      apiName: "measuredMetrics",
-      displayName: "measuredMetrics",
-      pluralDisplayName: "measuredMetrics",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objResilienceMetric,
-    metadata: {
-      apiName: "triggeringInjection",
-      displayName: "triggeringInjection",
-      pluralDisplayName: "triggeringInjection",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkTopologyNodeAffectedByInjection = defineLink({
-  apiName: "topologyNodeAffectedByInjection",
-  one: {
-    object: objServiceTopologyNode,
-    metadata: {
-      apiName: "affectedInjections",
-      displayName: "affectedInjections",
-      pluralDisplayName: "affectedInjections",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objFailureInjectionEvent,
-    metadata: {
-      apiName: "affectingNode",
-      displayName: "affectingNode",
-      pluralDisplayName: "affectingNode",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkExperimentProducedIncident = defineLink({
-  apiName: "experimentProducedIncident",
+export const linkIncidentRecords = defineLink({
+  apiName: "incidentRecords",
   one: {
     object: objChaosExperiment,
     metadata: {
@@ -310,49 +347,118 @@ export const linkExperimentProducedIncident = defineLink({
   toMany: {
     object: objIncidentRecord,
     metadata: {
-      apiName: "sourceExperiment",
-      displayName: "sourceExperiment",
-      pluralDisplayName: "sourceExperiment",
+      apiName: "parentExperiment",
+      displayName: "parentExperiment",
+      pluralDisplayName: "parentExperiment",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkExperimentEmittedLog = defineLink({
-  apiName: "experimentEmittedLog",
+export const linkResilienceMetrics = defineLink({
+  apiName: "resilienceMetrics",
   one: {
-    object: objChaosExperiment,
+    object: objServiceTopologyNode,
     metadata: {
-      apiName: "runLogs",
-      displayName: "runLogs",
-      pluralDisplayName: "runLogs",
+      apiName: "metrics",
+      displayName: "metrics",
+      pluralDisplayName: "metrics",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objExperimentRunLog,
+    object: objResilienceMetric,
     metadata: {
-      apiName: "sourceExperiment",
-      displayName: "sourceExperiment",
-      pluralDisplayName: "sourceExperiment",
+      apiName: "parentNode",
+      displayName: "parentNode",
+      pluralDisplayName: "parentNode",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkTargetedTopologyNodes = defineLink({
+  apiName: "targetedTopologyNodes",
+  one: {
+    object: objFailureInjectionEvent,
+    metadata: {
+      apiName: "targetedNodes",
+      displayName: "targetedNodes",
+      pluralDisplayName: "targetedNodes",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objServiceTopologyNode,
+    metadata: {
+      apiName: "injectionEvent",
+      displayName: "injectionEvent",
+      pluralDisplayName: "injectionEvent",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "chaosDashboardToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "chaosDashboardGovernedRecords",
+      displayName: "chaosDashboardGovernedRecords",
+      pluralDisplayName: "chaosDashboardGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objChaosExperiment,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "chaosDashboardToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "chaosDashboardDomainItems",
+      displayName: "chaosDashboardDomainItems",
+      pluralDisplayName: "chaosDashboardDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objChaosExperiment,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionStartChaosExperiment = defineCreateObjectAction({
   objectType: objChaosExperiment,
   apiName: "start-chaos-experiment",
   displayName: "Start Chaos Experiment",
-  description: "Initiates a chaos experiment by setting status to 'running' and recording the startedAt timestamp.",
+  description: "Initiates a chaos experiment by transitioning its status to active and recording the start timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     experimentName: reqStr(),
-    targetService: reqStr(),
-    blastRadius: reqStr(),
+    targetServiceName: reqStr(),
+    blastRadiusPercent: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -365,13 +471,32 @@ export const actionInjectFailureEvent = defineCreateObjectAction({
   objectType: objFailureInjectionEvent,
   apiName: "inject-failure-event",
   displayName: "Inject Failure Event",
-  description: "Records a new failure injection event with the specified fault type and target, setting isRecovered to false.",
+  description: "Creates a new failure injection event targeting a specific topology node within an active experiment.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     faultType: reqStr(),
-    injectionTarget: reqStr(),
-    severityLevel: reqInt(),
+    targetNodeId: reqStr(),
+    injectedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionFlagAnomalyInLog = defineCreateObjectAction({
+  objectType: objExperimentRunLog,
+  apiName: "flag-anomaly-in-log",
+  displayName: "Flag Anomaly in Log",
+  description: "Marks an experiment run log entry as anomalous for further investigation.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    logTimestamp: reqTs(),
+    logLevel: reqStr(),
+    message: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -384,13 +509,13 @@ export const actionMarkMetricWithinThreshold = defineCreateObjectAction({
   objectType: objResilienceMetric,
   apiName: "mark-metric-within-threshold",
   displayName: "Mark Metric Within Threshold",
-  description: "Updates a resilience metric to confirm it is within acceptable thresholds after fault recovery.",
+  description: "Updates a resilience metric to confirm it is within the acceptable threshold bounds.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     metricName: reqStr(),
     metricValue: reqDbl(),
-    baselineValue: reqDbl(),
+    thresholdValue: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -403,12 +528,12 @@ export const actionResolveIncidentRecord = defineCreateObjectAction({
   objectType: objIncidentRecord,
   apiName: "resolve-incident-record",
   displayName: "Resolve Incident Record",
-  description: "Marks an incident as resolved, sets the resolvedAt timestamp, and updates isResolved to true.",
+  description: "Marks an incident as resolved, records the resolution timestamp, and captures the root cause summary.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     incidentTitle: reqStr(),
-    impactDescription: reqStr(),
+    severity: reqStr(),
     detectedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -422,32 +547,13 @@ export const actionDeactivateTopologyNode = defineCreateObjectAction({
   objectType: objServiceTopologyNode,
   apiName: "deactivate-topology-node",
   displayName: "Deactivate Topology Node",
-  description: "Sets isActive to false on a service topology node, removing it from the active dependency graph.",
+  description: "Deactivates a service topology node, removing it from the active dependency graph.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     nodeName: reqStr(),
     nodeType: reqStr(),
-    criticalityTier: reqInt(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionFlagAnomalyInLog = defineCreateObjectAction({
-  objectType: objExperimentRunLog,
-  apiName: "flag-anomaly-in-log",
-  displayName: "Flag Anomaly in Run Log",
-  description: "Marks an experiment run log entry as anomalous for further investigation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    logLevel: reqStr(),
-    message: reqStr(),
-    emittedAt: reqTs(),
+    isActive: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

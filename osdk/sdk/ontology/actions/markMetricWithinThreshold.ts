@@ -11,23 +11,17 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace markMetricWithinThreshold {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    baselineValue: {
-      displayName: 'BaselineValue';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'double';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
-    };
-    deviationPercent: {
-      displayName: 'DeviationPercent';
-      multiplicity: false;
-      nullable: true;
-      type: 'double';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -77,6 +71,24 @@ export namespace markMetricWithinThreshold {
       nullable: false;
       type: 'double';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    thresholdValue: {
+      displayName: 'ThresholdValue';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
     updatedAt: {
       displayName: 'UpdatedAt';
       multiplicity: false;
@@ -92,14 +104,12 @@ export namespace markMetricWithinThreshold {
   };
 
   /**
-   * Updates a resilience metric to confirm it is within acceptable thresholds after fault recovery.
+   * Updates a resilience metric to confirm it is within the acceptable threshold bounds.
    */
   export interface Params {
-    readonly baselineValue: ActionParam.PrimitiveType<'double'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
-
-    readonly deviationPercent?: ActionParam.PrimitiveType<'double'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -117,6 +127,12 @@ export namespace markMetricWithinThreshold {
 
     readonly metricValue: ActionParam.PrimitiveType<'double'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly thresholdValue: ActionParam.PrimitiveType<'double'>;
+
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
@@ -125,7 +141,7 @@ export namespace markMetricWithinThreshold {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Updates a resilience metric to confirm it is within acceptable thresholds after fault recovery.
+     * Updates a resilience metric to confirm it is within the acceptable threshold bounds.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: markMetricWithinThreshold.Params,
@@ -140,15 +156,14 @@ export namespace markMetricWithinThreshold {
 }
 
 /**
- * Updates a resilience metric to confirm it is within acceptable thresholds after fault recovery.
+ * Updates a resilience metric to confirm it is within the acceptable threshold bounds.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"double">} baselineValue
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"double">} [deviationPercent]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
@@ -157,13 +172,16 @@ export namespace markMetricWithinThreshold {
  * @param {ActionParam.PrimitiveType<"timestamp">} [measuredAt]
  * @param {ActionParam.PrimitiveType<"string">} metricName
  * @param {ActionParam.PrimitiveType<"double">} metricValue
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"double">} thresholdValue
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface markMetricWithinThreshold extends ActionDefinition<markMetricWithinThreshold.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'markMetricWithinThreshold';
-    description: 'Updates a resilience metric to confirm it is within acceptable thresholds after fault recovery.';
+    description: 'Updates a resilience metric to confirm it is within the acceptable threshold bounds.';
     displayName: 'Mark Metric Within Threshold';
     modifiedEntities: {
       ResilienceMetric: {

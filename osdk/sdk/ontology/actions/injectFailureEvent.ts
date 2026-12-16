@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace injectFailureEvent {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    durationSeconds: {
+      displayName: 'DurationSeconds';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -50,20 +62,14 @@ export namespace injectFailureEvent {
     injectedAt: {
       displayName: 'InjectedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    injectionTarget: {
-      displayName: 'InjectionTarget';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
-    isRecovered: {
-      displayName: 'IsRecovered';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
     };
     recoveredAt: {
       displayName: 'RecoveredAt';
@@ -71,11 +77,17 @@ export namespace injectFailureEvent {
       nullable: true;
       type: 'timestamp';
     };
-    severityLevel: {
-      displayName: 'SeverityLevel';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    targetNodeId: {
+      displayName: 'TargetNodeId';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,10 +104,14 @@ export namespace injectFailureEvent {
   };
 
   /**
-   * Records a new failure injection event with the specified fault type and target, setting isRecovered to false.
+   * Creates a new failure injection event targeting a specific topology node within an active experiment.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly durationSeconds?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,15 +123,15 @@ export namespace injectFailureEvent {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly injectedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly injectedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly injectionTarget: ActionParam.PrimitiveType<'string'>;
-
-    readonly isRecovered?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly recoveredAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly severityLevel: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly targetNodeId: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +141,7 @@ export namespace injectFailureEvent {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new failure injection event with the specified fault type and target, setting isRecovered to false.
+     * Creates a new failure injection event targeting a specific topology node within an active experiment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: injectFailureEvent.Params,
@@ -140,30 +156,32 @@ export namespace injectFailureEvent {
 }
 
 /**
- * Records a new failure injection event with the specified fault type and target, setting isRecovered to false.
+ * Creates a new failure injection event targeting a specific topology node within an active experiment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} [durationSeconds]
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} faultType
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [injectedAt]
- * @param {ActionParam.PrimitiveType<"string">} injectionTarget
- * @param {ActionParam.PrimitiveType<"boolean">} [isRecovered]
+ * @param {ActionParam.PrimitiveType<"timestamp">} injectedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"timestamp">} [recoveredAt]
- * @param {ActionParam.PrimitiveType<"integer">} severityLevel
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} targetNodeId
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface injectFailureEvent extends ActionDefinition<injectFailureEvent.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'injectFailureEvent';
-    description: 'Records a new failure injection event with the specified fault type and target, setting isRecovered to false.';
+    description: 'Creates a new failure injection event targeting a specific topology node within an active experiment.';
     displayName: 'Inject Failure Event';
     modifiedEntities: {
       FailureInjectionEvent: {

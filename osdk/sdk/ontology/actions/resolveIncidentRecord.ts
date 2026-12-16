@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace resolveIncidentRecord {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,12 +53,6 @@ export namespace resolveIncidentRecord {
       nullable: false;
       type: 'string';
     };
-    impactDescription: {
-      displayName: 'ImpactDescription';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     incidentTitle: {
       displayName: 'IncidentTitle';
       multiplicity: false;
@@ -65,17 +65,35 @@ export namespace resolveIncidentRecord {
       nullable: true;
       type: 'boolean';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     resolvedAt: {
       displayName: 'ResolvedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
     };
-    severityScore: {
-      displayName: 'SeverityScore';
+    rootCauseSummary: {
+      displayName: 'RootCauseSummary';
       multiplicity: false;
       nullable: true;
-      type: 'integer';
+      type: 'string';
+    };
+    severity: {
+      displayName: 'Severity';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -92,9 +110,11 @@ export namespace resolveIncidentRecord {
   };
 
   /**
-   * Marks an incident as resolved, sets the resolvedAt timestamp, and updates isResolved to true.
+   * Marks an incident as resolved, records the resolution timestamp, and captures the root cause summary.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly detectedAt: ActionParam.PrimitiveType<'timestamp'>;
@@ -107,15 +127,19 @@ export namespace resolveIncidentRecord {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly impactDescription: ActionParam.PrimitiveType<'string'>;
-
     readonly incidentTitle: ActionParam.PrimitiveType<'string'>;
 
     readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly resolvedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
-    readonly severityScore?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly rootCauseSummary?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly severity: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace resolveIncidentRecord {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an incident as resolved, sets the resolvedAt timestamp, and updates isResolved to true.
+     * Marks an incident as resolved, records the resolution timestamp, and captures the root cause summary.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: resolveIncidentRecord.Params,
@@ -140,30 +164,33 @@ export namespace resolveIncidentRecord {
 }
 
 /**
- * Marks an incident as resolved, sets the resolvedAt timestamp, and updates isResolved to true.
+ * Marks an incident as resolved, records the resolution timestamp, and captures the root cause summary.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"timestamp">} detectedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} impactDescription
  * @param {ActionParam.PrimitiveType<"string">} incidentTitle
  * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [resolvedAt]
- * @param {ActionParam.PrimitiveType<"integer">} [severityScore]
+ * @param {ActionParam.PrimitiveType<"string">} [rootCauseSummary]
+ * @param {ActionParam.PrimitiveType<"string">} severity
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface resolveIncidentRecord extends ActionDefinition<resolveIncidentRecord.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'resolveIncidentRecord';
-    description: 'Marks an incident as resolved, sets the resolvedAt timestamp, and updates isResolved to true.';
+    description: 'Marks an incident as resolved, records the resolution timestamp, and captures the root cause summary.';
     displayName: 'Resolve Incident Record';
     modifiedEntities: {
       IncidentRecord: {
