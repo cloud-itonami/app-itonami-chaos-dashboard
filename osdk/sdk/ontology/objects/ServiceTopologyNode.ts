@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ResilienceMetric } from './ResilienceMetric.js';
 import type { FailureInjectionEvent } from './FailureInjectionEvent.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,8 +18,9 @@ import type {
 
 export namespace ServiceTopologyNode {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'criticalityTier'
+    | 'deactivatedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
@@ -26,15 +28,24 @@ export namespace ServiceTopologyNode {
     | 'isActive'
     | 'nodeName'
     | 'nodeType'
+    | 'ontologyVerificationState'
     | 'registeredAt'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectedInjections: FailureInjectionEvent.ObjectSet;
+    readonly injectionEvent: $SingleLinkAccessor<FailureInjectionEvent>;
+    readonly metrics: ResilienceMetric.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,9 +55,9 @@ export namespace ServiceTopologyNode {
     /**
      *   property status: active
      *
-     *   display name: 'CriticalityTier'
+     *   display name: 'DeactivatedAt'
      */
-    readonly criticalityTier: $PropType['integer'] | undefined;
+    readonly deactivatedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +103,21 @@ export namespace ServiceTopologyNode {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +160,7 @@ export interface ServiceTopologyNode extends $ObjectTypeDefinition {
     strictProps: ServiceTopologyNode.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ServiceTopologyNode';
-    description: 'A node in the service dependency graph used to model chaos blast radius.';
+    description: 'A node in the service dependency graph representing a deployable service, pod, or infrastructure component.';
     displayName: 'Service Topology Node';
     icon: {
       type: 'blueprint';
@@ -146,18 +169,25 @@ export interface ServiceTopologyNode extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectedInjections: $ObjectMetadata.Link<FailureInjectionEvent, true>;
+      injectionEvent: $ObjectMetadata.Link<FailureInjectionEvent, false>;
+      metrics: $ObjectMetadata.Link<ResilienceMetric, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,9 +197,9 @@ export interface ServiceTopologyNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CriticalityTier'
+       *   display name: 'DeactivatedAt'
        */
-      criticalityTier: $PropertyDef<'integer', 'nullable', 'single'>;
+      deactivatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +245,21 @@ export interface ServiceTopologyNode extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

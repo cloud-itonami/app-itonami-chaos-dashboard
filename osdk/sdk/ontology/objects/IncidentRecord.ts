@@ -17,25 +17,34 @@ import type {
 
 export namespace IncidentRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'detectedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'impactDescription'
     | 'incidentTitle'
     | 'isResolved'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'resolvedAt'
-    | 'severityScore'
+    | 'rootCauseSummary'
+    | 'severity'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceExperiment: $SingleLinkAccessor<ChaosExperiment>;
+    readonly parentExperiment: $SingleLinkAccessor<ChaosExperiment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -75,12 +84,6 @@ export namespace IncidentRecord {
     /**
      *   property status: active
      *
-     *   display name: 'ImpactDescription'
-     */
-    readonly impactDescription: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'IncidentTitle'
      */
     readonly incidentTitle: $PropType['string'] | undefined;
@@ -93,15 +96,33 @@ export namespace IncidentRecord {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'ResolvedAt'
      */
     readonly resolvedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SeverityScore'
+     *   display name: 'RootCauseSummary'
      */
-    readonly severityScore: $PropType['integer'] | undefined;
+    readonly rootCauseSummary: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'Severity'
+     */
+    readonly severity: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -144,7 +165,7 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
     strictProps: IncidentRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IncidentRecord';
-    description: 'An incident or degradation event detected during chaos operations.';
+    description: 'An incident detected or triggered during chaos operations, tracked from detection through resolution.';
     displayName: 'Incident Record';
     icon: {
       type: 'blueprint';
@@ -153,18 +174,24 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceExperiment: $ObjectMetadata.Link<ChaosExperiment, false>;
+      parentExperiment: $ObjectMetadata.Link<ChaosExperiment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -204,12 +231,6 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ImpactDescription'
-       */
-      impactDescription: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'IncidentTitle'
        */
       incidentTitle: $PropertyDef<'string', 'nullable', 'single'>;
@@ -222,15 +243,33 @@ export interface IncidentRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ResolvedAt'
        */
       resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SeverityScore'
+       *   display name: 'RootCauseSummary'
        */
-      severityScore: $PropertyDef<'integer', 'nullable', 'single'>;
+      rootCauseSummary: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'Severity'
+       */
+      severity: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

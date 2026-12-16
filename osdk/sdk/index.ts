@@ -15,7 +15,9 @@ export {
   ChaosExperiment,
   ExperimentRunLog,
   FailureInjectionEvent,
+  RepositoryAnchor,
   IncidentRecord,
+  SekaiShushuDomain,
   ResilienceMetric,
   ServiceTopologyNode,
 } from './ontology/objects.js';

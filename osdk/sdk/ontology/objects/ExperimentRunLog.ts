@@ -17,23 +17,38 @@ import type {
 
 export namespace ExperimentRunLog {
   export type PropertyKeys =
+    | 'anomalyFlagged'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'emittedAt'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isAnomaly'
     | 'logLevel'
+    | 'logTimestamp'
     | 'message'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceExperiment: $SingleLinkAccessor<ChaosExperiment>;
+    readonly parentExperiment: $SingleLinkAccessor<ChaosExperiment>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'AnomalyFlagged'
+     */
+    readonly anomalyFlagged: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -46,12 +61,6 @@ export namespace ExperimentRunLog {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EmittedAt'
-     */
-    readonly emittedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -73,21 +82,33 @@ export namespace ExperimentRunLog {
     /**
      *   property status: active
      *
-     *   display name: 'IsAnomaly'
-     */
-    readonly isAnomaly: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'LogLevel'
      */
     readonly logLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'LogTimestamp'
+     */
+    readonly logTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'Message'
      */
     readonly message: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface ExperimentRunLog extends $ObjectTypeDefinition {
     strictProps: ExperimentRunLog.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ExperimentRunLog';
-    description: 'An individual execution log entry within a chaos experiment run.';
+    description: 'An individual log entry captured during a chaos experiment run, recording events, anomalies, and state transitions.';
     displayName: 'Experiment Run Log';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,30 @@ export interface ExperimentRunLog extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceExperiment: $ObjectMetadata.Link<ChaosExperiment, false>;
+      parentExperiment: $ObjectMetadata.Link<ChaosExperiment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'AnomalyFlagged'
+       */
+      anomalyFlagged: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -163,12 +196,6 @@ export interface ExperimentRunLog extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EmittedAt'
-       */
-      emittedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -190,21 +217,33 @@ export interface ExperimentRunLog extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsAnomaly'
-       */
-      isAnomaly: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'LogLevel'
        */
       logLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'LogTimestamp'
+       */
+      logTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'Message'
        */
       message: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

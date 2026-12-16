@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ChaosExperiment } from './ChaosExperiment.js';
-import type { ResilienceMetric } from './ResilienceMetric.js';
 import type { ServiceTopologyNode } from './ServiceTopologyNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -19,33 +18,46 @@ import type {
 
 export namespace FailureInjectionEvent {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'durationSeconds'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'faultType'
     | 'governanceStatus'
     | 'injectedAt'
-    | 'injectionTarget'
-    | 'isRecovered'
+    | 'ontologyVerificationState'
     | 'recoveredAt'
-    | 'severityLevel'
+    | 'repositoryAnchorId'
+    | 'targetNodeId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly affectingNode: $SingleLinkAccessor<ServiceTopologyNode>;
-    readonly measuredMetrics: ResilienceMetric.ObjectSet;
     readonly parentExperiment: $SingleLinkAccessor<ChaosExperiment>;
+    readonly targetedNodes: ServiceTopologyNode.ObjectSet;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DurationSeconds'
+     */
+    readonly durationSeconds: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -85,15 +97,9 @@ export namespace FailureInjectionEvent {
     /**
      *   property status: active
      *
-     *   display name: 'InjectionTarget'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly injectionTarget: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'IsRecovered'
-     */
-    readonly isRecovered: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,9 +109,15 @@ export namespace FailureInjectionEvent {
     /**
      *   property status: active
      *
-     *   display name: 'SeverityLevel'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly severityLevel: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TargetNodeId'
+     */
+    readonly targetNodeId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +160,7 @@ export interface FailureInjectionEvent extends $ObjectTypeDefinition {
     strictProps: FailureInjectionEvent.StrictProps;
     requiredProps: 'entityId';
     apiName: 'FailureInjectionEvent';
-    description: 'A discrete fault injection event triggered during or outside of a chaos experiment.';
+    description: 'A record of a specific fault or failure injected into the system under test during a chaos experiment.';
     displayName: 'Failure Injection Event';
     icon: {
       type: 'blueprint';
@@ -157,15 +169,14 @@ export interface FailureInjectionEvent extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      affectingNode: $ObjectMetadata.Link<ServiceTopologyNode, false>;
-      measuredMetrics: $ObjectMetadata.Link<ResilienceMetric, true>;
       parentExperiment: $ObjectMetadata.Link<ChaosExperiment, false>;
+      targetedNodes: $ObjectMetadata.Link<ServiceTopologyNode, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -174,9 +185,21 @@ export interface FailureInjectionEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DurationSeconds'
+       */
+      durationSeconds: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -216,15 +239,9 @@ export interface FailureInjectionEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'InjectionTarget'
+       *   display name: 'OntologyVerificationState'
        */
-      injectionTarget: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'IsRecovered'
-       */
-      isRecovered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,9 +251,15 @@ export interface FailureInjectionEvent extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SeverityLevel'
+       *   display name: 'RepositoryAnchorId'
        */
-      severityLevel: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TargetNodeId'
+       */
+      targetNodeId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

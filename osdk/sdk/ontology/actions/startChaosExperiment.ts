@@ -11,11 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace startChaosExperiment {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    blastRadius: {
-      displayName: 'BlastRadius';
+    blastRadiusPercent: {
+      displayName: 'BlastRadiusPercent';
       multiplicity: false;
       nullable: false;
+      type: 'double';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
+    };
+    completedAt: {
+      displayName: 'CompletedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -28,12 +40,6 @@ export namespace startChaosExperiment {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
-    };
-    endedAt: {
-      displayName: 'EndedAt';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     entityId: {
       displayName: 'EntityId';
@@ -59,6 +65,18 @@ export namespace startChaosExperiment {
       nullable: false;
       type: 'string';
     };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     startedAt: {
       displayName: 'StartedAt';
       multiplicity: false;
@@ -71,8 +89,8 @@ export namespace startChaosExperiment {
       nullable: true;
       type: 'string';
     };
-    targetService: {
-      displayName: 'TargetService';
+    targetServiceName: {
+      displayName: 'TargetServiceName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -92,16 +110,18 @@ export namespace startChaosExperiment {
   };
 
   /**
-   * Initiates a chaos experiment by setting status to 'running' and recording the startedAt timestamp.
+   * Initiates a chaos experiment by transitioning its status to active and recording the start timestamp.
    */
   export interface Params {
-    readonly blastRadius: ActionParam.PrimitiveType<'string'>;
+    readonly blastRadiusPercent: ActionParam.PrimitiveType<'double'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
-
-    readonly endedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -111,11 +131,15 @@ export namespace startChaosExperiment {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly startedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly status?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly targetService: ActionParam.PrimitiveType<'string'>;
+    readonly targetServiceName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -125,7 +149,7 @@ export namespace startChaosExperiment {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Initiates a chaos experiment by setting status to 'running' and recording the startedAt timestamp.
+     * Initiates a chaos experiment by transitioning its status to active and recording the start timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: startChaosExperiment.Params,
@@ -140,30 +164,33 @@ export namespace startChaosExperiment {
 }
 
 /**
- * Initiates a chaos experiment by setting status to 'running' and recording the startedAt timestamp.
+ * Initiates a chaos experiment by transitioning its status to active and recording the start timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} blastRadius
+ * @param {ActionParam.PrimitiveType<"double">} blastRadiusPercent
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [endedAt]
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} experimentName
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [startedAt]
  * @param {ActionParam.PrimitiveType<"string">} [status]
- * @param {ActionParam.PrimitiveType<"string">} targetService
+ * @param {ActionParam.PrimitiveType<"string">} targetServiceName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface startChaosExperiment extends ActionDefinition<startChaosExperiment.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'startChaosExperiment';
-    description: "Initiates a chaos experiment by setting status to 'running' and recording the startedAt timestamp.";
+    description: 'Initiates a chaos experiment by transitioning its status to active and recording the start timestamp.';
     displayName: 'Start Chaos Experiment';
     modifiedEntities: {
       ChaosExperiment: {

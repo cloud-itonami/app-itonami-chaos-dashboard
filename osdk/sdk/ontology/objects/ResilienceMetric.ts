@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { FailureInjectionEvent } from './FailureInjectionEvent.js';
+import type { ServiceTopologyNode } from './ServiceTopologyNode.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,9 +17,8 @@ import type {
 
 export namespace ResilienceMetric {
   export type PropertyKeys =
-    | 'baselineValue'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deviationPercent'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
@@ -28,32 +27,29 @@ export namespace ResilienceMetric {
     | 'measuredAt'
     | 'metricName'
     | 'metricValue'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'thresholdValue'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly triggeringInjection: $SingleLinkAccessor<FailureInjectionEvent>;
+    readonly parentNode: $SingleLinkAccessor<ServiceTopologyNode>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'BaselineValue'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly baselineValue: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeviationPercent'
-     */
-    readonly deviationPercent: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -105,6 +101,24 @@ export namespace ResilienceMetric {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ThresholdValue'
+     */
+    readonly thresholdValue: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -144,7 +158,7 @@ export interface ResilienceMetric extends $ObjectTypeDefinition {
     strictProps: ResilienceMetric.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ResilienceMetric';
-    description: 'A measured metric capturing system behavior during fault conditions.';
+    description: 'A measured metric capturing system resilience characteristics such as error rate, latency, or recovery time.';
     displayName: 'Resilience Metric';
     icon: {
       type: 'blueprint';
@@ -153,13 +167,13 @@ export interface ResilienceMetric extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      triggeringInjection: $ObjectMetadata.Link<FailureInjectionEvent, false>;
+      parentNode: $ObjectMetadata.Link<ServiceTopologyNode, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -168,21 +182,15 @@ export interface ResilienceMetric extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BaselineValue'
+       *   display name: 'CanonicalTargetId'
        */
-      baselineValue: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeviationPercent'
-       */
-      deviationPercent: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -231,6 +239,24 @@ export interface ResilienceMetric extends $ObjectTypeDefinition {
        *   display name: 'MetricValue'
        */
       metricValue: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ThresholdValue'
+       */
+      thresholdValue: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

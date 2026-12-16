@@ -1,9 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { ExperimentRunLog } from './ExperimentRunLog.js';
 import type { FailureInjectionEvent } from './FailureInjectionEvent.js';
 import type { IncidentRecord } from './IncidentRecord.js';
-import type { ExperimentRunLog } from './ExperimentRunLog.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,23 +21,28 @@ import type {
 
 export namespace ChaosExperiment {
   export type PropertyKeys =
-    | 'blastRadius'
+    | 'blastRadiusPercent'
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
-    | 'endedAt'
     | 'entityId'
     | 'executionMode'
     | 'experimentName'
     | 'governanceStatus'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'startedAt'
     | 'status'
-    | 'targetService'
+    | 'targetServiceName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly incidents: IncidentRecord.ObjectSet;
     readonly injectionEvents: FailureInjectionEvent.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly runLogs: ExperimentRunLog.ObjectSet;
   }
 
@@ -43,9 +50,21 @@ export namespace ChaosExperiment {
     /**
      *   property status: active
      *
-     *   display name: 'BlastRadius'
+     *   display name: 'BlastRadiusPercent'
      */
-    readonly blastRadius: $PropType['string'] | undefined;
+    readonly blastRadiusPercent: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -58,12 +77,6 @@ export namespace ChaosExperiment {
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'EndedAt'
-     */
-    readonly endedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -91,6 +104,18 @@ export namespace ChaosExperiment {
     /**
      *   property status: active
      *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'StartedAt'
      */
     readonly startedAt: $PropType['timestamp'] | undefined;
@@ -103,9 +128,9 @@ export namespace ChaosExperiment {
     /**
      *   property status: active
      *
-     *   display name: 'TargetService'
+     *   display name: 'TargetServiceName'
      */
-    readonly targetService: $PropType['string'] | undefined;
+    readonly targetServiceName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -148,7 +173,7 @@ export interface ChaosExperiment extends $ObjectTypeDefinition {
     strictProps: ChaosExperiment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ChaosExperiment';
-    description: 'A planned chaos engineering experiment targeting a specific service or infrastructure component.';
+    description: 'A planned chaos engineering experiment that defines the scope, targets, and success criteria for a resilience test.';
     displayName: 'Chaos Experiment';
     icon: {
       type: 'blueprint';
@@ -157,14 +182,16 @@ export interface ChaosExperiment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       incidents: $ObjectMetadata.Link<IncidentRecord, true>;
       injectionEvents: $ObjectMetadata.Link<FailureInjectionEvent, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       runLogs: $ObjectMetadata.Link<ExperimentRunLog, true>;
     };
     pluralDisplayName: '';
@@ -174,9 +201,21 @@ export interface ChaosExperiment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'BlastRadius'
+       *   display name: 'BlastRadiusPercent'
        */
-      blastRadius: $PropertyDef<'string', 'nullable', 'single'>;
+      blastRadiusPercent: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -189,12 +228,6 @@ export interface ChaosExperiment extends $ObjectTypeDefinition {
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'EndedAt'
-       */
-      endedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -222,6 +255,18 @@ export interface ChaosExperiment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'StartedAt'
        */
       startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -234,9 +279,9 @@ export interface ChaosExperiment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'TargetService'
+       *   display name: 'TargetServiceName'
        */
-      targetService: $PropertyDef<'string', 'nullable', 'single'>;
+      targetServiceName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

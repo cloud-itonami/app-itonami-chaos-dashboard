@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-chaos-dashboard" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-chaos-dashboard-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.chaosdashboardobservability" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.chaosdashboard" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiChaosDashboard" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Chaos Dashboard Observability Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Ontology for tracking chaos engineering experiments, failure injection events, and system resilience metrics within the Itonami chaos dashboard platform." as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/chaos-dashboard-observability-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "Chaos Dashboard Ontology" as const;
+export const ONTOLOGY_SUMMARY = "Ontology for chaos engineering experiments, failure injection, incident tracking, and resilience monitoring across a distributed service topology." as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "hypothesis" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.SekaiShushuDomain" as const;
+export const CANONICAL_PARENT_INTERFACE = "gov.DomainGovernedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.SekaiShushuDomain)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "chaosDashboardToRepositoryAnchor",
+    "fromObject": "ChaosExperiment",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "chaosDashboardToCanonicalParent",
+    "fromObject": "ChaosExperiment",
+    "targetObject": "oac.SekaiShushuDomain",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 0 as const;
+export const SDK_PACKAGE_NAME = "@itonami/chaos-dashboard-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -18,11 +40,11 @@ export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
   "ChaosExperiment": "entityId",
+  "ExperimentRunLog": "entityId",
   "FailureInjectionEvent": "entityId",
-  "ResilienceMetric": "entityId",
-  "ServiceTopologyNode": "entityId",
   "IncidentRecord": "entityId",
-  "ExperimentRunLog": "entityId"
+  "ResilienceMetric": "entityId",
+  "ServiceTopologyNode": "entityId"
 } as const;
 export const ACTION_BINDINGS = {
   "start-chaos-experiment": {
@@ -31,6 +53,10 @@ export const ACTION_BINDINGS = {
   },
   "inject-failure-event": {
     "objectType": "FailureInjectionEvent",
+    "primaryKey": "entityId"
+  },
+  "flag-anomaly-in-log": {
+    "objectType": "ExperimentRunLog",
     "primaryKey": "entityId"
   },
   "mark-metric-within-threshold": {
@@ -43,10 +69,6 @@ export const ACTION_BINDINGS = {
   },
   "deactivate-topology-node": {
     "objectType": "ServiceTopologyNode",
-    "primaryKey": "entityId"
-  },
-  "flag-anomaly-in-log": {
-    "objectType": "ExperimentRunLog",
     "primaryKey": "entityId"
   }
 } as const;

@@ -2,7 +2,7 @@
   "actionTypes": {
     "deactivate-topology-node": {
       "apiName": "deactivate-topology-node",
-      "description": "Sets isActive to false on a service topology node, removing it from the active dependency graph.",
+      "description": "Deactivates a service topology node, removing it from the active dependency graph.",
       "displayName": "Deactivate Topology Node",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -20,13 +29,13 @@
           "required": true,
           "typeClasses": []
         },
-        "criticalityTier": {
+        "deactivatedAt": {
           "dataType": {
-            "type": "integer"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "CriticalityTier",
-          "required": true,
+          "displayName": "DeactivatedAt",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -115,7 +124,7 @@
           },
           "description": "",
           "displayName": "IsActive",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "nodeName": {
@@ -136,12 +145,30 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
         "registeredAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -170,7 +197,7 @@
     "flag-anomaly-in-log": {
       "apiName": "flag-anomaly-in-log",
       "description": "Marks an experiment run log entry as anomalous for further investigation.",
-      "displayName": "Flag Anomaly in Run Log",
+      "displayName": "Flag Anomaly in Log",
       "operations": [
         {
           "objectTypeApiName": "ExperimentRunLog",
@@ -178,6 +205,24 @@
         }
       ],
       "parameters": {
+        "anomalyFlagged": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "AnomalyFlagged",
+          "required": false,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -193,15 +238,6 @@
           },
           "description": "",
           "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "emittedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EmittedAt",
           "required": true,
           "typeClasses": []
         },
@@ -276,21 +312,21 @@
             }
           }
         },
-        "isAnomaly": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsAnomaly",
-          "required": false,
-          "typeClasses": []
-        },
         "logLevel": {
           "dataType": {
             "type": "string"
           },
           "description": "",
           "displayName": "LogLevel",
+          "required": true,
+          "typeClasses": []
+        },
+        "logTimestamp": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LogTimestamp",
           "required": true,
           "typeClasses": []
         },
@@ -301,6 +337,24 @@
           "description": "",
           "displayName": "Message",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -327,7 +381,7 @@
     },
     "inject-failure-event": {
       "apiName": "inject-failure-event",
-      "description": "Records a new failure injection event with the specified fault type and target, setting isRecovered to false.",
+      "description": "Creates a new failure injection event targeting a specific topology node within an active experiment.",
       "displayName": "Inject Failure Event",
       "operations": [
         {
@@ -336,6 +390,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -343,6 +406,15 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "durationSeconds": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "DurationSeconds",
+          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -440,24 +512,15 @@
           },
           "description": "",
           "displayName": "InjectedAt",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
-        "injectionTarget": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "InjectionTarget",
-          "required": true,
-          "typeClasses": []
-        },
-        "isRecovered": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "IsRecovered",
+          "displayName": "OntologyVerificationState",
           "required": false,
           "typeClasses": []
         },
@@ -470,12 +533,21 @@
           "required": false,
           "typeClasses": []
         },
-        "severityLevel": {
+        "repositoryAnchorId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SeverityLevel",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "targetNodeId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "TargetNodeId",
           "required": true,
           "typeClasses": []
         },
@@ -503,7 +575,7 @@
     },
     "mark-metric-within-threshold": {
       "apiName": "mark-metric-within-threshold",
-      "description": "Updates a resilience metric to confirm it is within acceptable thresholds after fault recovery.",
+      "description": "Updates a resilience metric to confirm it is within the acceptable threshold bounds.",
       "displayName": "Mark Metric Within Threshold",
       "operations": [
         {
@@ -512,13 +584,13 @@
         }
       ],
       "parameters": {
-        "baselineValue": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "BaselineValue",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -528,15 +600,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "deviationPercent": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "DeviationPercent",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -655,6 +718,33 @@
           "required": true,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "thresholdValue": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ThresholdValue",
+          "required": true,
+          "typeClasses": []
+        },
         "updatedAt": {
           "dataType": {
             "type": "timestamp"
@@ -679,7 +769,7 @@
     },
     "resolve-incident-record": {
       "apiName": "resolve-incident-record",
-      "description": "Marks an incident as resolved, sets the resolvedAt timestamp, and updates isResolved to true.",
+      "description": "Marks an incident as resolved, records the resolution timestamp, and captures the root cause summary.",
       "displayName": "Resolve Incident Record",
       "operations": [
         {
@@ -688,6 +778,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -786,15 +885,6 @@
             }
           }
         },
-        "impactDescription": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ImpactDescription",
-          "required": true,
-          "typeClasses": []
-        },
         "incidentTitle": {
           "dataType": {
             "type": "string"
@@ -813,6 +903,24 @@
           "required": false,
           "typeClasses": []
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "resolvedAt": {
           "dataType": {
             "type": "timestamp"
@@ -822,13 +930,22 @@
           "required": false,
           "typeClasses": []
         },
-        "severityScore": {
+        "rootCauseSummary": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "SeverityScore",
+          "displayName": "RootCauseSummary",
           "required": false,
+          "typeClasses": []
+        },
+        "severity": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "Severity",
+          "required": true,
           "typeClasses": []
         },
         "updatedAt": {
@@ -855,7 +972,7 @@
     },
     "start-chaos-experiment": {
       "apiName": "start-chaos-experiment",
-      "description": "Initiates a chaos experiment by setting status to 'running' and recording the startedAt timestamp.",
+      "description": "Initiates a chaos experiment by transitioning its status to active and recording the start timestamp.",
       "displayName": "Start Chaos Experiment",
       "operations": [
         {
@@ -864,13 +981,31 @@
         }
       ],
       "parameters": {
-        "blastRadius": {
+        "blastRadiusPercent": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "BlastRadiusPercent",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "BlastRadius",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "completedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompletedAt",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -889,15 +1024,6 @@
           "description": "",
           "displayName": "EgressPermitted",
           "required": true,
-          "typeClasses": []
-        },
-        "endedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "EndedAt",
-          "required": false,
           "typeClasses": []
         },
         "entityId": {
@@ -980,6 +1106,24 @@
             }
           }
         },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
         "startedAt": {
           "dataType": {
             "type": "timestamp"
@@ -998,12 +1142,12 @@
           "required": false,
           "typeClasses": []
         },
-        "targetService": {
+        "targetServiceName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "TargetService",
+          "displayName": "TargetServiceName",
           "required": true,
           "typeClasses": []
         },
@@ -1032,117 +1176,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-chaos-dashboard under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "ChaosExperiment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1151,10 +1287,18 @@
       },
       "linkTypes": [
         {
+          "apiName": "runLogs",
+          "cardinality": "MANY",
+          "displayName": "runLogs",
+          "linkTypeRid": "ri.ChaosExperiment.experiment-run-logs.ExperimentRunLog",
+          "objectTypeApiName": "ExperimentRunLog",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "injectionEvents",
           "cardinality": "MANY",
           "displayName": "injectionEvents",
-          "linkTypeRid": "ri.ChaosExperiment.experiment-contains-injection.FailureInjectionEvent",
+          "linkTypeRid": "ri.ChaosExperiment.failure-injection-events.FailureInjectionEvent",
           "objectTypeApiName": "FailureInjectionEvent",
           "status": "ACTIVE"
         },
@@ -1162,16 +1306,26 @@
           "apiName": "incidents",
           "cardinality": "MANY",
           "displayName": "incidents",
-          "linkTypeRid": "ri.ChaosExperiment.experiment-produced-incident.IncidentRecord",
+          "linkTypeRid": "ri.ChaosExperiment.incident-records.IncidentRecord",
           "objectTypeApiName": "IncidentRecord",
           "status": "ACTIVE"
         },
         {
-          "apiName": "runLogs",
-          "cardinality": "MANY",
-          "displayName": "runLogs",
-          "linkTypeRid": "ri.ChaosExperiment.experiment-emitted-log.ExperimentRunLog",
-          "objectTypeApiName": "ExperimentRunLog",
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.chaos-dashboard-to-repository-anchor.ChaosExperiment",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.chaos-dashboard-to-canonical-parent.ChaosExperiment",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1179,7 +1333,7 @@
         "aliases": [],
         "apiName": "ChaosExperiment",
         "datasources": [],
-        "description": "A planned chaos engineering experiment targeting a specific service or infrastructure component.",
+        "description": "A planned chaos engineering experiment that defines the scope, targets, and success criteria for a resilience test.",
         "displayName": "Chaos Experiment",
         "icon": {
           "color": "#2D72D2",
@@ -1189,12 +1343,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "blastRadius": {
+          "blastRadiusPercent": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "BlastRadiusPercent",
+            "rid": "ri.ChaosExperiment.blastRadiusPercent",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "BlastRadius",
-            "rid": "ri.ChaosExperiment.blastRadius",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ChaosExperiment.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "completedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompletedAt",
+            "rid": "ri.ChaosExperiment.completedAt",
             "status": {
               "type": "active"
             },
@@ -1219,18 +1397,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ChaosExperiment.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "endedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EndedAt",
-            "rid": "ri.ChaosExperiment.endedAt",
             "status": {
               "type": "active"
             },
@@ -1285,6 +1451,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ChaosExperiment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ChaosExperiment.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "startedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1309,12 +1499,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "targetService": {
+          "targetServiceName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "TargetService",
-            "rid": "ri.ChaosExperiment.targetService",
+            "displayName": "TargetServiceName",
+            "rid": "ri.ChaosExperiment.targetServiceName",
             "status": {
               "type": "active"
             },
@@ -1355,7 +1545,7 @@
     "ExperimentRunLog": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1364,11 +1554,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceExperiment",
+          "apiName": "parentExperiment",
           "cardinality": "ONE",
-          "displayName": "sourceExperiment",
+          "displayName": "parentExperiment",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ChaosExperiment.experiment-emitted-log.ExperimentRunLog",
+          "linkTypeRid": "ri.ChaosExperiment.experiment-run-logs.ExperimentRunLog",
           "objectTypeApiName": "ChaosExperiment",
           "status": "ACTIVE"
         }
@@ -1377,7 +1567,7 @@
         "aliases": [],
         "apiName": "ExperimentRunLog",
         "datasources": [],
-        "description": "An individual execution log entry within a chaos experiment run.",
+        "description": "An individual log entry captured during a chaos experiment run, recording events, anomalies, and state transitions.",
         "displayName": "Experiment Run Log",
         "icon": {
           "color": "#2D72D2",
@@ -1387,6 +1577,30 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "anomalyFlagged": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "AnomalyFlagged",
+            "rid": "ri.ExperimentRunLog.anomalyFlagged",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ExperimentRunLog.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1405,18 +1619,6 @@
             },
             "displayName": "EgressPermitted",
             "rid": "ri.ExperimentRunLog.egressPermitted",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "emittedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "EmittedAt",
-            "rid": "ri.ExperimentRunLog.emittedAt",
             "status": {
               "type": "active"
             },
@@ -1459,18 +1661,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isAnomaly": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsAnomaly",
-            "rid": "ri.ExperimentRunLog.isAnomaly",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "logLevel": {
             "dataType": {
               "type": "string"
@@ -1483,12 +1673,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "logTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LogTimestamp",
+            "rid": "ri.ExperimentRunLog.logTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "message": {
             "dataType": {
               "type": "string"
             },
             "displayName": "Message",
             "rid": "ri.ExperimentRunLog.message",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ExperimentRunLog.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ExperimentRunLog.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1529,7 +1755,7 @@
     "FailureInjectionEvent": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1542,24 +1768,15 @@
           "cardinality": "ONE",
           "displayName": "parentExperiment",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ChaosExperiment.experiment-contains-injection.FailureInjectionEvent",
+          "linkTypeRid": "ri.ChaosExperiment.failure-injection-events.FailureInjectionEvent",
           "objectTypeApiName": "ChaosExperiment",
           "status": "ACTIVE"
         },
         {
-          "apiName": "measuredMetrics",
+          "apiName": "targetedNodes",
           "cardinality": "MANY",
-          "displayName": "measuredMetrics",
-          "linkTypeRid": "ri.FailureInjectionEvent.injection-triggered-metric.ResilienceMetric",
-          "objectTypeApiName": "ResilienceMetric",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "affectingNode",
-          "cardinality": "ONE",
-          "displayName": "affectingNode",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ServiceTopologyNode.topology-node-affected-by-injection.FailureInjectionEvent",
+          "displayName": "targetedNodes",
+          "linkTypeRid": "ri.FailureInjectionEvent.targeted-topology-nodes.ServiceTopologyNode",
           "objectTypeApiName": "ServiceTopologyNode",
           "status": "ACTIVE"
         }
@@ -1568,7 +1785,7 @@
         "aliases": [],
         "apiName": "FailureInjectionEvent",
         "datasources": [],
-        "description": "A discrete fault injection event triggered during or outside of a chaos experiment.",
+        "description": "A record of a specific fault or failure injected into the system under test during a chaos experiment.",
         "displayName": "Failure Injection Event",
         "icon": {
           "color": "#2D72D2",
@@ -1578,12 +1795,36 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.FailureInjectionEvent.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "CreatedAt",
             "rid": "ri.FailureInjectionEvent.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "durationSeconds": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "DurationSeconds",
+            "rid": "ri.FailureInjectionEvent.durationSeconds",
             "status": {
               "type": "active"
             },
@@ -1662,24 +1903,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "injectionTarget": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "InjectionTarget",
-            "rid": "ri.FailureInjectionEvent.injectionTarget",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "isRecovered": {
-            "dataType": {
-              "type": "boolean"
-            },
-            "displayName": "IsRecovered",
-            "rid": "ri.FailureInjectionEvent.isRecovered",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.FailureInjectionEvent.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1698,12 +1927,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "severityLevel": {
+          "repositoryAnchorId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SeverityLevel",
-            "rid": "ri.FailureInjectionEvent.severityLevel",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.FailureInjectionEvent.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "targetNodeId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "TargetNodeId",
+            "rid": "ri.FailureInjectionEvent.targetNodeId",
             "status": {
               "type": "active"
             },
@@ -1744,7 +1985,7 @@
     "IncidentRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1753,11 +1994,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceExperiment",
+          "apiName": "parentExperiment",
           "cardinality": "ONE",
-          "displayName": "sourceExperiment",
+          "displayName": "parentExperiment",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ChaosExperiment.experiment-produced-incident.IncidentRecord",
+          "linkTypeRid": "ri.ChaosExperiment.incident-records.IncidentRecord",
           "objectTypeApiName": "ChaosExperiment",
           "status": "ACTIVE"
         }
@@ -1766,7 +2007,7 @@
         "aliases": [],
         "apiName": "IncidentRecord",
         "datasources": [],
-        "description": "An incident or degradation event detected during chaos operations.",
+        "description": "An incident detected or triggered during chaos operations, tracked from detection through resolution.",
         "displayName": "Incident Record",
         "icon": {
           "color": "#2D72D2",
@@ -1776,6 +2017,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.IncidentRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1848,18 +2101,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "impactDescription": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "ImpactDescription",
-            "rid": "ri.IncidentRecord.impactDescription",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "incidentTitle": {
             "dataType": {
               "type": "string"
@@ -1884,6 +2125,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.IncidentRecord.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.IncidentRecord.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "resolvedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1896,12 +2161,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "severityScore": {
+          "rootCauseSummary": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "SeverityScore",
-            "rid": "ri.IncidentRecord.severityScore",
+            "displayName": "RootCauseSummary",
+            "rid": "ri.IncidentRecord.rootCauseSummary",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "severity": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Severity",
+            "rid": "ri.IncidentRecord.severity",
             "status": {
               "type": "active"
             },
@@ -1942,7 +2219,7 @@
     "ResilienceMetric": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1951,12 +2228,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "triggeringInjection",
+          "apiName": "parentNode",
           "cardinality": "ONE",
-          "displayName": "triggeringInjection",
+          "displayName": "parentNode",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.FailureInjectionEvent.injection-triggered-metric.ResilienceMetric",
-          "objectTypeApiName": "FailureInjectionEvent",
+          "linkTypeRid": "ri.ServiceTopologyNode.resilience-metrics.ResilienceMetric",
+          "objectTypeApiName": "ServiceTopologyNode",
           "status": "ACTIVE"
         }
       ],
@@ -1964,7 +2241,7 @@
         "aliases": [],
         "apiName": "ResilienceMetric",
         "datasources": [],
-        "description": "A measured metric capturing system behavior during fault conditions.",
+        "description": "A measured metric capturing system resilience characteristics such as error rate, latency, or recovery time.",
         "displayName": "Resilience Metric",
         "icon": {
           "color": "#2D72D2",
@@ -1974,12 +2251,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "baselineValue": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "BaselineValue",
-            "rid": "ri.ResilienceMetric.baselineValue",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ResilienceMetric.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1992,18 +2269,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.ResilienceMetric.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "deviationPercent": {
-            "dataType": {
-              "type": "double"
-            },
-            "displayName": "DeviationPercent",
-            "rid": "ri.ResilienceMetric.deviationPercent",
             "status": {
               "type": "active"
             },
@@ -2106,6 +2371,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ResilienceMetric.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ResilienceMetric.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "thresholdValue": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ThresholdValue",
+            "rid": "ri.ResilienceMetric.thresholdValue",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -2140,7 +2441,7 @@
     "ServiceTopologyNode": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -2149,10 +2450,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "affectedInjections",
+          "apiName": "metrics",
           "cardinality": "MANY",
-          "displayName": "affectedInjections",
-          "linkTypeRid": "ri.ServiceTopologyNode.topology-node-affected-by-injection.FailureInjectionEvent",
+          "displayName": "metrics",
+          "linkTypeRid": "ri.ServiceTopologyNode.resilience-metrics.ResilienceMetric",
+          "objectTypeApiName": "ResilienceMetric",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "injectionEvent",
+          "cardinality": "ONE",
+          "displayName": "injectionEvent",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.FailureInjectionEvent.targeted-topology-nodes.ServiceTopologyNode",
           "objectTypeApiName": "FailureInjectionEvent",
           "status": "ACTIVE"
         }
@@ -2161,7 +2471,7 @@
         "aliases": [],
         "apiName": "ServiceTopologyNode",
         "datasources": [],
-        "description": "A node in the service dependency graph used to model chaos blast radius.",
+        "description": "A node in the service dependency graph representing a deployable service, pod, or infrastructure component.",
         "displayName": "Service Topology Node",
         "icon": {
           "color": "#2D72D2",
@@ -2171,6 +2481,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ServiceTopologyNode.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -2183,12 +2505,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "criticalityTier": {
+          "deactivatedAt": {
             "dataType": {
-              "type": "integer"
+              "type": "timestamp"
             },
-            "displayName": "CriticalityTier",
-            "rid": "ri.ServiceTopologyNode.criticalityTier",
+            "displayName": "DeactivatedAt",
+            "rid": "ri.ServiceTopologyNode.deactivatedAt",
             "status": {
               "type": "active"
             },
@@ -2279,12 +2601,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ServiceTopologyNode.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "registeredAt": {
             "dataType": {
               "type": "timestamp"
             },
             "displayName": "RegisteredAt",
             "rid": "ri.ServiceTopologyNode.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ServiceTopologyNode.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -2321,54 +2667,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "chaosDashboardGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "chaosDashboardGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.chaos-dashboard-to-repository-anchor.ChaosExperiment",
+          "objectTypeApiName": "ChaosExperiment",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "chaosDashboardDomainItems",
+          "cardinality": "MANY",
+          "displayName": "chaosDashboardDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.chaos-dashboard-to-canonical-parent.ChaosExperiment",
+          "objectTypeApiName": "ChaosExperiment",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiChaosDashboard",
-    "description": "Ontology for tracking chaos engineering experiments, failure injection events, and system resilience metrics within the Itonami chaos dashboard platform.",
-    "displayName": "Chaos Dashboard Observability Ontology",
+    "description": "Ontology for chaos engineering experiments, failure injection, incident tracking, and resilience monitoring across a distributed service topology.",
+    "displayName": "Chaos Dashboard Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-chaos-dashboard-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },
